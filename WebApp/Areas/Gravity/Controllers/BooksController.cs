@@ -159,13 +159,27 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var book = await _context.Books.FindAsync(id);
-        if (book != null)
+        var book = await _context.Books
+            .Include(b => b.Authors)
+            .FirstOrDefaultAsync(b => b.BookId == id);
+        if (book == null)
         {
-            _context.Books.Remove(book);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        book.Authors.Clear();
+        _context.Books.Remove(book);
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = $"Nie można usunąć książki „{book.Title}” – występuje w zamówieniach.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        TempData["Success"] = $"Usunięto książkę „{book.Title}”.";
         return RedirectToAction(nameof(Index));
     }
 

@@ -124,12 +124,23 @@ public class BookLanguagesController : Controller
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var bookLanguage = await _context.BookLanguages.FindAsync(id);
-        if (bookLanguage != null)
+        if (bookLanguage == null)
         {
-            _context.BookLanguages.Remove(bookLanguage);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        _context.BookLanguages.Remove(bookLanguage);
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = $"Nie można usunąć języka „{bookLanguage.LanguageName}” – jest używany przez książki.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        TempData["Success"] = $"Usunięto język „{bookLanguage.LanguageName}”.";
         return RedirectToAction(nameof(Index));
     }
 

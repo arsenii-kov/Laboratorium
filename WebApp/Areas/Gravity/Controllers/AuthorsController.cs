@@ -124,12 +124,23 @@ public class AuthorsController : Controller
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var author = await _context.Authors.FindAsync(id);
-        if (author != null)
+        if (author == null)
         {
-            _context.Authors.Remove(author);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        _context.Authors.Remove(author);
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = $"Nie można usunąć autora „{author.AuthorName}” – ma przypisane książki.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        TempData["Success"] = $"Usunięto autora „{author.AuthorName}”.";
         return RedirectToAction(nameof(Index));
     }
 
