@@ -60,4 +60,19 @@ else
     <p class="text-muted">Brak zarejestrowanych żądań.</p>
 }
 
+<h4 class="mt-4">Scalanie wydawców (Gravity / ADO.NET)</h4>
+<form asp-action="MergePublishers" method="post" class="row g-2 align-items-end mb-4">
+    <div class="col-md-3">
+        <label for="fromId" class="form-label">ID wydawcy do usunięcia (fromId)</label>
+        <input type="number" id="fromId" name="fromId" class="form-control" required min="1" />
+    </div>
+    <div class="col-md-3">
+        <label for="toId" class="form-label">ID wydawcy docelowego (toId)</label>
+        <input type="number" id="toId" name="toId" class="form-control" required min="1" />
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-warning">Scal wydawców</button>
+    </div>
+</form>
+
 <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-secondary">Powrót do strony głównej</a>

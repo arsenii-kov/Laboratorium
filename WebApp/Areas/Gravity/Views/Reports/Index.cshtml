@@ -1,0 +1,54 @@
+@model List<WebApp.Services.PublisherStats>
+
+@{
+    ViewData["Title"] = "Raport wydawców (ADO.NET)";
+    string? search = ViewBag.Search as string;
+    int top = ViewBag.Top is int t ? t : 20;
+}
+
+<h1>Raport wydawców (ADO.NET)</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <label for="search" class="form-label">Nazwa wydawcy</label>
+        <input type="text" id="search" name="search" value="@search" class="form-control" placeholder="np. harpercollins" />
+    </div>
+    <div class="col-md-2">
+        <label for="top" class="form-label">Limit (top)</label>
+        <input type="number" id="top" name="top" value="@top" min="1" max="500" class="form-control" />
+    </div>
+    <div class="col-md-5 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Pokaż raport</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Wyczyść</a>
+    </div>
+</form>
+
+<p class="text-muted">Wyświetlono wierszy: @Model.Count</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Wydawca</th>
+            <th>Liczba książek</th>
+            <th>Pierwszy rok</th>
+            <th>Ostatni rok</th>
+            <th>Średnia liczba stron</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model)
+{
+        <tr>
+            <td>@item.Id</td>
+            <td>
+                <a asp-controller="Publishers" asp-action="Details" asp-route-id="@item.Id">@item.Name</a>
+            </td>
+            <td>@item.BookCount</td>
+            <td>@(item.FirstYear ?? "-")</td>
+            <td>@(item.LastYear ?? "-")</td>
+            <td>@item.AvgPages.ToString("F1")</td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -29,6 +29,7 @@ builder.Services.AddControllersWithViews(delegate (MvcOptions options)
 builder.Services.AddSingleton<RequestStats>();
 builder.Services.AddScoped<LogActionFilter>();
 builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<PublisherReportRepository>();
 
 var app = builder.Build();
 
