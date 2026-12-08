@@ -15,7 +15,13 @@ builder.Services.AddDbContext<AppDbContext>(delegate (DbContextOptionsBuilder op
     options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
 });
 builder.Services.AddDbContext<GravityContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("Gravity"));
+    if (builder.Configuration.GetValue<bool>("EfLazyLoading"))
+    {
+        options.UseLazyLoadingProxies();
+    }
+});
 builder.Services.AddControllersWithViews(delegate (MvcOptions options)
 {
     options.Filters.Add<GlobalExceptionFilter>();

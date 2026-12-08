@@ -53,9 +53,11 @@ public class BooksController : Controller
         }
 
         var book = await _context.Books
+            .AsNoTrackingWithIdentityResolution()
             .Include(b => b.Language)
             .Include(b => b.Publisher)
-            .Include(b => b.Authors)
+            .Include(b => b.Authors).ThenInclude(a => a.Books)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(m => m.BookId == id);
         if (book == null)
         {
