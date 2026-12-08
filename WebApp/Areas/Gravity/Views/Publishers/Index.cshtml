@@ -1,19 +1,19 @@
 @model IEnumerable<WebApp.Gravity.Models.Publisher>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Wydawcy (Gravity)";
 }
 
-<h1>Index</h1>
+<h1>Wydawcy (Gravity)</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj wydawcę</a>
 </p>
-<table class="table">
+<table class="table table-striped">
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(model => model.PublisherName)</th>
-            <th></th>
+            <th>Akcje</th>
         </tr>
     </thead>
     <tbody>
@@ -21,9 +21,9 @@
         <tr>
             <td>@Html.DisplayFor(modelItem => item.PublisherName)</td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.PublisherId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.PublisherId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.PublisherId">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.PublisherId">Edytuj</a> |
+                <a asp-action="Details" asp-route-id="@item.PublisherId">Szczegóły</a> |
+                <a asp-action="Delete" asp-route-id="@item.PublisherId">Usuń</a>
             </td>
         </tr>
 }

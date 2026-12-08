@@ -44,7 +44,7 @@ public class BookLanguagesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("LanguageId,LanguageCode,LanguageName")] BookLanguage bookLanguage)
+    public async Task<IActionResult> Create([Bind("LanguageCode,LanguageName")] BookLanguage bookLanguage)
     {
         if (ModelState.IsValid)
         {

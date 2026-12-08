@@ -44,7 +44,7 @@ public class PublishersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("PublisherId,PublisherName")] Publisher publisher)
+    public async Task<IActionResult> Create([Bind("PublisherName")] Publisher publisher)
     {
         if (ModelState.IsValid)
         {

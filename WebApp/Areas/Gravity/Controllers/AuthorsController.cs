@@ -44,7 +44,7 @@ public class AuthorsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("AuthorId,AuthorName")] Author author)
+    public async Task<IActionResult> Create([Bind("AuthorName")] Author author)
     {
         if (ModelState.IsValid)
         {
