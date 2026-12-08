@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Data;
 using WebApp.Filters;
@@ -14,9 +15,24 @@ builder.Services.AddDbContext<AppDbContext>(delegate (DbContextOptionsBuilder op
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
 });
+var gravityCsb = new SqliteConnectionStringBuilder(builder.Configuration.GetConnectionString("Gravity")!);
+if (!Path.IsPathRooted(gravityCsb.DataSource))
+{
+    string contentPath = Path.Combine(builder.Environment.ContentRootPath, gravityCsb.DataSource);
+    string basePath = Path.Combine(AppContext.BaseDirectory, gravityCsb.DataSource);
+    if (File.Exists(contentPath))
+    {
+        gravityCsb.DataSource = contentPath;
+    }
+    else if (File.Exists(basePath))
+    {
+        gravityCsb.DataSource = basePath;
+    }
+}
+
 builder.Services.AddDbContext<GravityContext>(options =>
 {
-    options.UseSqlite(builder.Configuration.GetConnectionString("Gravity"));
+    options.UseSqlite(gravityCsb.ToString());
     if (builder.Configuration.GetValue<bool>("EfLazyLoading"))
     {
         options.UseLazyLoadingProxies();

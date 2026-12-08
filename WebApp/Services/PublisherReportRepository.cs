@@ -8,9 +8,23 @@ public class PublisherReportRepository
 {
     private readonly string _connectionString;
 
-    public PublisherReportRepository(IConfiguration cfg)
+    public PublisherReportRepository(IConfiguration cfg, IWebHostEnvironment env)
     {
-        _connectionString = cfg.GetConnectionString("Gravity")!;
+        var csb = new SqliteConnectionStringBuilder(cfg.GetConnectionString("Gravity")!);
+        if (!Path.IsPathRooted(csb.DataSource))
+        {
+            string contentPath = Path.Combine(env.ContentRootPath, csb.DataSource);
+            string basePath = Path.Combine(AppContext.BaseDirectory, csb.DataSource);
+            if (File.Exists(contentPath))
+            {
+                csb.DataSource = contentPath;
+            }
+            else if (File.Exists(basePath))
+            {
+                csb.DataSource = basePath;
+            }
+        }
+        _connectionString = csb.ToString();
     }
 
     public async Task<List<PublisherStats>> GetStatsAsync(string? search, int top = 20)

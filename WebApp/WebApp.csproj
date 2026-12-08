@@ -15,4 +15,10 @@
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Content Remove="App_Data\gravity.db" />
+      <None Remove="App_Data\gravity.db" />
+      <None Include="App_Data\gravity.db" Condition="Exists('App_Data\gravity.db')" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
