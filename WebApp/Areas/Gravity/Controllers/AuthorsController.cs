@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Gravity.Data;
 using WebApp.Gravity.Models;
+using WebApp.Models;
 
 namespace WebApp.Areas.Gravity.Controllers;
 
@@ -15,9 +16,28 @@ public class AuthorsController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1, string? search = null)
     {
-        return View(await _context.Authors.ToListAsync());
+        const int pageSize = 20;
+        IQueryable<WebApp.Gravity.Models.Author> q = _context.Authors.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            q = q.Where(a => EF.Functions.Like(a.AuthorName!, pattern));
+        }
+
+        var total = await q.CountAsync();
+        page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(total / (double)pageSize)));
+        var items = await q
+            .OrderBy(a => a.AuthorName)
+            .ThenBy(a => a.AuthorId)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(a => new AuthorListItem(a.AuthorId, a.AuthorName, a.Books.Count))
+            .ToListAsync();
+
+        ViewBag.Search = search;
+        return View(new PagedResult<AuthorListItem>(items, page, pageSize, total));
     }
 
     public async Task<IActionResult> Details(int? id)
@@ -44,7 +64,7 @@ public class AuthorsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("AuthorName")] Author author)
+    public async Task<IActionResult> Create([Bind("AuthorName")] WebApp.Gravity.Models.Author author)
     {
         if (ModelState.IsValid)
         {
@@ -72,7 +92,7 @@ public class AuthorsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("AuthorId,AuthorName")] Author author)
+    public async Task<IActionResult> Edit(int id, [Bind("AuthorId,AuthorName")] WebApp.Gravity.Models.Author author)
     {
         if (id != author.AuthorId)
         {

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Gravity.Data;
 using WebApp.Gravity.Models;
+using WebApp.Models;
 
 namespace WebApp.Areas.Gravity.Controllers;
 
@@ -15,9 +16,28 @@ public class PublishersController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1, string? search = null)
     {
-        return View(await _context.Publishers.ToListAsync());
+        const int pageSize = 20;
+        IQueryable<Publisher> q = _context.Publishers.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            q = q.Where(p => EF.Functions.Like(p.PublisherName!, pattern));
+        }
+
+        var total = await q.CountAsync();
+        page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(total / (double)pageSize)));
+        var items = await q
+            .OrderBy(p => p.PublisherName)
+            .ThenBy(p => p.PublisherId)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new PublisherListItem(p.PublisherId, p.PublisherName, p.Books.Count))
+            .ToListAsync();
+
+        ViewBag.Search = search;
+        return View(new PagedResult<PublisherListItem>(items, page, pageSize, total));
     }
 
     public async Task<IActionResult> Details(int? id)

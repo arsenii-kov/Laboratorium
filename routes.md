@@ -32,3 +32,11 @@
 | `/Admin/Dashboard/Index` | Admin.Dashboard.Index | ANY |
 | `/Admin/Authors/Index` | Admin.Authors.Index | ANY |
 | `/Admin/Authors/Create` | Admin.Authors.Create | GET / POST |
+| `/Admin/Dashboard/MergePublishers` | Admin.Dashboard.MergePublishers | POST |
+| `/Gravity` | Gravity.Books.Index | GET |
+| `/Gravity/Books/{action=Index}/{id?}` | Gravity.Books.* | GET / POST |
+| `/Gravity/Books/RemoveAuthor` | Gravity.Books.RemoveAuthor | POST |
+| `/Gravity/Authors/{action=Index}/{id?}` | Gravity.Authors.* | GET / POST |
+| `/Gravity/Publishers/{action=Index}/{id?}` | Gravity.Publishers.* | GET / POST |
+| `/Gravity/BookLanguages/{action=Index}/{id?}` | Gravity.BookLanguages.* | GET / POST |
+| `/Gravity/Reports` | Gravity.Reports.Index | GET |

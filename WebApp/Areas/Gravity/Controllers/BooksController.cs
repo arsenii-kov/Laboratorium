@@ -64,6 +64,14 @@ public class BooksController : Controller
             return NotFound();
         }
 
+        var orderStats = await _context.OrderLines
+            .Where(ol => ol.BookId == id)
+            .GroupBy(ol => ol.BookId)
+            .Select(g => new { Count = g.Count(), AvgPrice = g.Average(ol => ol.Price) })
+            .FirstOrDefaultAsync();
+        ViewBag.OrderCount = orderStats?.Count ?? 0;
+        ViewBag.AvgOrderPrice = orderStats?.AvgPrice;
+
         return View(book);
     }
 
@@ -94,7 +102,9 @@ public class BooksController : Controller
             return NotFound();
         }
 
-        var book = await _context.Books.FindAsync(id);
+        var book = await _context.Books
+            .Include(b => b.Authors)
+            .FirstOrDefaultAsync(b => b.BookId == id);
         if (book == null)
         {
             return NotFound();
@@ -133,7 +143,34 @@ public class BooksController : Controller
             return RedirectToAction(nameof(Index));
         }
         PopulateSelectLists(book.LanguageId, book.PublisherId);
+        book.Authors = await _context.Books
+            .Where(b => b.BookId == id)
+            .SelectMany(b => b.Authors)
+            .ToListAsync();
         return View(book);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveAuthor(int bookId, int authorId)
+    {
+        var book = await _context.Books
+            .Include(b => b.Authors)
+            .FirstOrDefaultAsync(b => b.BookId == bookId);
+        if (book == null)
+        {
+            return NotFound();
+        }
+
+        var author = book.Authors.FirstOrDefault(a => a.AuthorId == authorId);
+        if (author != null)
+        {
+            book.Authors.Remove(author);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = $"Odpięto autora „{author.AuthorName}”.";
+        }
+
+        return RedirectToAction(nameof(Edit), new { id = bookId });
     }
 
     public async Task<IActionResult> Delete(int? id)

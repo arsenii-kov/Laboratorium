@@ -22,6 +22,21 @@
         <dd class="col-sm-10">@Html.DisplayFor(model => model.Language!.LanguageName)</dd>
         <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Publisher)</dt>
         <dd class="col-sm-10">@Html.DisplayFor(model => model.Publisher!.PublisherName)</dd>
+        <dt class="col-sm-2">Zamówienia</dt>
+        <dd class="col-sm-10">
+            @{
+                int orderCount = ViewBag.OrderCount is int c ? c : 0;
+                double? avgPrice = ViewBag.AvgOrderPrice as double?;
+            }
+            @if (orderCount > 0)
+            {
+                <span>Zamówiona <strong>@orderCount</strong> razy, średnia cena: <strong>@avgPrice?.ToString("F2")</strong></span>
+            }
+            else
+            {
+                <span class="text-muted">Brak zamówień</span>
+            }
+        </dd>
         <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Authors)</dt>
         <dd class="col-sm-10">
             @if (Model.Authors.Any())
