@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Data;
 using WebApp.Filters;
+using WebApp.Gravity.Data;
 using WebApp.Middleware;
 using WebApp.Services;
 
@@ -13,6 +14,8 @@ builder.Services.AddDbContext<AppDbContext>(delegate (DbContextOptionsBuilder op
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
 });
+builder.Services.AddDbContext<GravityContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
 builder.Services.AddControllersWithViews(delegate (MvcOptions options)
 {
     options.Filters.Add<GlobalExceptionFilter>();
